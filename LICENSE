@@ -19,3 +19,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The data in data/demo are not covered by this licence. They are derived from the public sources listed in
+data/demo/SOURCES.md and remain subject to the terms of use of those sources. The day-ahead, intraday auction and
+continuous intraday data in data/demo are synthetic.

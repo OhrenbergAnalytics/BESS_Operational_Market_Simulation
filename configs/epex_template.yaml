@@ -1,0 +1,48 @@
+# Running with your own EPEX SPOT data (licensed, not part of this repository).
+#
+# The demo uses synthetic day-ahead, intraday auction and continuous intraday data. With access to EPEX SPOT market
+# data (https://webshop.eex-group.com/epex-spot-public-market-data) the same model runs on the real markets:
+#
+#   1. Auction results (day-ahead, IDA1-3): point the entries below to the EPEX csv files of the period plus at least
+#      four weeks before it (forecast warm-up). The adapter reads the EPEX wide layout (prices_volumes files).
+#   2. Continuous intraday trades: convert the daily EPEX trade files once into the trade tape of the model,
+#        python -c "from besslab.adapters.epex_trades import prepare_trades; prepare_trades('<folder with EPEX trade zips>', 'data/epex/qh_cont', '20250421', '20250519')"
+#      and set market.idc.trades to that folder (one file per delivery day is required).
+#   3. Remove the entry `epex_synthetic` from configs/demo.yaml and add the entries below.
+#
+# Without EPEX data, a market can also be left out: delete it from the `market` block (e.g. ida1-3 and idc); the
+# strategy then trades only in the markets that remain.
+
+extends: demo.yaml
+name: demo_2025_05_epex
+
+data:
+  epex_synthetic: null          # replaced by the real auction results below
+  day_ahead:
+    adapter: epex_auction
+    market: day_ahead
+    series_id: epex_da_de_lu
+    paths:
+      - ../data/epex/auction_spot_prices_germany_luxembourg_2025.csv
+  ida1:
+    adapter: epex_auction
+    market: ida1
+    series_id: epex_ida1_de_lu
+    paths:
+      - ../data/epex/pan-european_prices_germany_luxembourg_IDA1_2025.csv
+  ida2:
+    adapter: epex_auction
+    market: ida2
+    series_id: epex_ida2_de_lu
+    paths:
+      - ../data/epex/pan-european_prices_germany_luxembourg_IDA2_2025.csv
+  ida3:
+    adapter: epex_auction
+    market: ida3
+    series_id: epex_ida3_de_lu
+    paths:
+      - ../data/epex/pan-european_prices_germany_luxembourg_IDA3_2025.csv
+
+market:
+  idc:
+    trades: ../data/epex/qh_cont

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "besslab"
+version = "0.1.0"
+description = "Operational market simulation of a battery energy storage system (BESS) on German energy and reserve markets"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "pyyaml>=6",
+    "pyarrow>=15",
+    "pyomo>=6.8",
+    "highspy>=1.7",
+]
+
+[project.optional-dependencies]
+raw = ["openpyxl>=3.1"]          # only for reading the original provider files (xlsx) instead of the prepared data
+dev = ["pytest>=8", "openpyxl>=3.1"]
+
+[project.scripts]
+besslab = "besslab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+besslab = ["evaluation/templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

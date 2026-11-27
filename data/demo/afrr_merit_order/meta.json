@@ -1,0 +1,7 @@
+{
+  "t0_utc": "2025-04-20T22:00:00+00:00",
+  "n_qh": 2688,
+  "note": "key ascending = activated first; key = price paid to the provider (NEG: minus the price the provider pays); cum = cumulative allocated MW within the quarter hour",
+  "pos_quarter_hours_without_bids": 0,
+  "neg_quarter_hours_without_bids": 0
+}

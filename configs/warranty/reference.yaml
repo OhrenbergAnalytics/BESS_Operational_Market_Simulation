@@ -1,0 +1,28 @@
+# Manufacturer / warranty throughput restriction: the central experiment variable.
+# EFC = equivalent full cycles, counted from the actual physical battery flow after all services.
+
+counting_point:
+  value: dc
+  status: definition
+  note: "dc = at the battery DC terminal (between converter and cells); ac = at the converter AC side."
+counting_mode:
+  value: average
+  status: definition
+  note: "average = (charge + discharge) / (2 * E_ref); discharge = discharged energy / E_ref; charge = charged energy / E_ref."
+reference_energy:
+  value: nominal
+  status: definition
+  note: "nominal = energy_nominal_mwh; usable = (soc_max - soc_min) * energy_nominal_mwh."
+budget:
+  value: calendar_day
+  status: definition
+  note: "none | calendar_day (reset at local midnight) | rolling_24h | annual (local calendar year)."
+limit_efc_per_day:
+  value: 1.0
+  status: definition
+  note: >-
+    Average EFC allowed per day; the budget window decides how freely they may be shifted.
+    calendar_day and rolling_24h allow this value per window, annual allows value x days of the local year.
+    null = unlimited.
+# How an annual budget is spread over the days is the operator's strategy, not the warranty:
+# see strategy.milp.annual_allocation in the experiment files.

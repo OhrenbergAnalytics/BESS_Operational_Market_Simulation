@@ -1,0 +1,108 @@
+# Demo: one week (12.-18.05.2025) of a 1 MW / 2 MWh BESS in all German energy and reserve markets, baseline strategy.
+#
+# Data in data/demo (prepared, in the format the code reads):
+#   real public data   FCR and aFRR capacity results (regelleistung.net), reBAP (netztransparenz.de), grid frequency and
+#                      German aFRR setpoint (netztransparenz.de), aFRR energy-bid merit order (regelleistung.net),
+#                      aFRR cross-border marginal prices (ENTSO-E), 21.04.-18.05.2025 (four weeks of forecast warm-up)
+#   SYNTHETIC data     day-ahead, intraday auctions IDA1-3 and continuous intraday trades. These are generated series,
+#                      NOT market data, because EPEX SPOT data are licensed. See configs/epex_template.yaml and the
+#                      README for running with your own EPEX SPOT files.
+name: demo_2025_05
+
+period:
+  start: 2025-05-12
+  end: 2025-05-19
+
+asset: assets/reference_1mw_2mwh.yaml
+warranty: warranty/reference.yaml
+
+data:
+  reserve_results:
+    adapter: series_parquet
+    path: ../data/demo/public_series.parquet
+    series_ids: [fcr_price_de, afrr_cap_marginal_pos, afrr_cap_marginal_neg, afrr_cap_average_pos, afrr_cap_average_neg]
+    note: FCR and aFRR capacity auction results (regelleistung.net)
+  imbalance_price:
+    adapter: series_parquet
+    role: imbalance_price
+    series_id: rebap
+    path: ../data/demo/public_series.parquet
+    series_ids: [rebap_long, rebap_short]
+    note: imbalance price reBAP (netztransparenz.de), used only for settlement
+  epex_synthetic:
+    adapter: series_parquet
+    path: ../data/demo/synthetic_epex_series.parquet
+    note: SYNTHETIC day-ahead and intraday auction prices, not market data
+  frequency:
+    adapter: frequency_npy
+    path: ../data/demo/frequency_1s.npy
+    full_activation_mhz: 200
+  afrr_setpoint:
+    adapter: afrr_setpoint_npy
+    path: ../data/demo/afrr_setpoint_1s.npy
+  afrr_merit_order:
+    adapter: afrr_merit_order
+    path: ../data/demo/afrr_merit_order
+  cbmp:
+    adapter: cbmp_npy
+    path: ../data/demo/afrr_cbmp_4s.npy
+
+market:
+  fcr:
+    series_id: fcr_price_de
+    participation: {value: pool, status: assumption, note: A 1 MW BESS offers FCR via a pool (minimum bid 1 MW).}
+    increment_mw: {value: 0.1, status: assumption, note: Pool allocation granularity.}
+    pool_fee_share: {value: 0.0, status: assumption, note: Share of FCR capacity revenue kept by the pool operator.}
+    deadband_mhz: {value: 0.0, status: assumption, note: No insensitivity band in the frequency response.}
+  afrr:
+    series_id: afrr_cap
+    activation: {value: setpoint_merit_order, status: assumption, note: 'Own energy bid activated with min(awarded MW,
+      German aFRR setpoint - MW of better bids in the German merit order), paid at the cross-border marginal price.'}
+    participation: {value: pool, status: assumption, note: aFRR via a pool (minimum bid 1 MW).}
+    increment_mw: {value: 0.1, status: assumption, note: Pool allocation granularity.}
+    pool_fee_share: {value: 0.0, status: assumption, note: Share of aFRR capacity revenue kept by the pool operator.}
+  day_ahead:
+    series_id: epex_da_de_lu
+    fee_eur_per_mwh: {value: 0.0, status: assumption, note: Exchange and clearing fees not modelled.}
+  ida1: {series_id: epex_ida1_de_lu, fee_eur_per_mwh: 0.0}
+  ida2: {series_id: epex_ida2_de_lu, fee_eur_per_mwh: 0.0}
+  ida3: {series_id: epex_ida3_de_lu, fee_eur_per_mwh: 0.0}
+  idc:
+    trades: ../data/demo/synthetic_idc_trades
+    cadence_min: {value: 120, status: assumption, note: Decision interval of the intraday trader.}
+    lead_min: 30
+    close_lead_min: {value: 30, status: assumption, note: Order books treated as closed 30 min before delivery.}
+    lookback_min: 60
+    latency_s: {value: 5, status: assumption, note: Feed and order latency.}
+    participation: {value: 0.1, status: assumption, note: Max share of the matching traded volume our orders can take.}
+    slippage_eur_per_mwh: {value: 1.0, status: assumption, note: Limit = VWAP of the last hour +- this value.}
+    fee_eur_per_mwh: {value: 0.0, status: assumption, note: Exchange fees not modelled.}
+
+controller:
+  priority: {value: reserve_first, status: assumption, note: 'Reserve obligations are served first, the schedule gives way.'}
+  afrr_full_activation_s: {value: 0, status: assumption, note: 'No extra ramp, the measured German setpoint carries the dynamics.'}
+
+strategy:
+  type: milp
+  forecast: {type: same_slot_mean, lookback_days: 7}
+  afrr:
+    capacity_bid_rule: quantile
+    capacity_quantile: {value: 0.3, status: assumption, note: 'Capacity bid = 30 % quantile of the German marginal price of the same block over the last 14 days.'}
+    capacity_lookback_days: 14
+    energy_bidding: {value: water_value, status: assumption, note: 'Energy bids = marginal cost of delivery in the latest plan,
+      re-set at the energy gate (25 min before delivery).'}
+    soc_guard_h: {value: 0.5, status: assumption, note: A direction whose full activation for 0.5 h would leave the SOC window is not offered.}
+    energy_bid_cap_eur_per_mwh: {value: 10000.0, status: assumption, note: 'Model limit for energy bid prices, not a market rule.'}
+    activation_lookback_days: 7
+  milp:
+    time_limit_s: 20
+    mip_rel_gap: 0.005
+    anticipate: [afrr, day_ahead]
+    anticipation_weight: 1.0
+    continuous_time_limit_s: 5
+    mip_max_nodes: {value: 1000, status: assumption, note: Branch-and-bound node limit per auction decision (reproducible results).}
+    continuous_mip_max_nodes: {value: 300, status: assumption, note: Node limit per continuous intraday decision.}
+    node_limit_guard_s: 300
+
+variants:
+  - {name: baseline, warranty.limit_efc_per_day: 2.0}

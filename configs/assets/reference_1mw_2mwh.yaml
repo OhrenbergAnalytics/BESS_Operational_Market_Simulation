@@ -1,0 +1,61 @@
+# Reference asset for the first paper: 1 MW / 2 MWh ("2h") LFP storage.
+# Every parameter may be written as a plain value or as {value, source, note}.
+# Entries marked status: assumption are listed in every result manifest.
+# Any value can be varied in an experiment via `sweep`, e.g. asset.eta_cell: [0.96, 0.975, 0.985].
+
+energy_nominal_mwh:
+  value: 2.0
+  status: definition
+  note: Nominal energy; also default reference energy for equivalent full cycles.
+soc_min:
+  value: 0.10
+  status: definition
+  note: Fraction of nominal energy.
+soc_max:
+  value: 0.90
+  status: definition
+initial_soc:
+  value: 0.50
+  status: definition
+  note: Stored energy at simulation start as fraction of nominal energy.
+power_charge_mw:
+  value: 1.0
+  status: definition
+  note: AC power limit at the converter, charging.
+power_discharge_mw:
+  value: 1.0
+  status: definition
+grid_import_limit_mw:
+  value: 1.0
+  status: assumption
+  note: Grid connection limit at the connection point; assumed equal to converter rating.
+grid_export_limit_mw:
+  value: 1.0
+  status: assumption
+eta_conv:
+  value: 0.975
+  status: assumption
+  source: Engineering estimate (PCS about 98-98.5 %, transformer about 99 %); not a measured value.
+  note: One-way efficiency grid <-> DC battery terminal. Sensitivity 0.96 / 0.985.
+eta_cell:
+  value: 0.975
+  status: assumption
+  source: Engineering estimate for LFP at <= 0.5 C (DC round trip about 94-96 %); not a measured value.
+  note: One-way efficiency DC terminal <-> stored energy. Sensitivity 0.96 / 0.985.
+aux_power_mw:
+  value: 0.005
+  status: assumption
+  source: Engineering estimate (cooling, BMS, EMS) for a 2 MWh container; conservative.
+  note: Constant auxiliary load behind the grid connection point (P_grid = P_bat - P_aux). Sensitivity 0.002 / 0.010.
+self_discharge_per_h:
+  value: 0.0
+  status: assumption
+  note: Fraction of stored energy lost per hour; negligible for LFP compared with auxiliary load.
+ramp_mw_per_s:
+  value: null
+  status: assumption
+  note: Converter power gradient limit in MW/s; null = full power change within one second (battery inverter). Sensitivity e.g. 0.1.
+response_delay_s:
+  value: 0
+  status: assumption
+  note: Measurement and actuation latency for frequency and aFRR signals, whole seconds. Sensitivity e.g. 1 / 2.

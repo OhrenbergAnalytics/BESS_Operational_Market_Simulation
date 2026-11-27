@@ -1,0 +1,17 @@
+{
+  "source_bytes": [
+    74995224,
+    883008024
+  ],
+  "source_sha256": [
+    "746c24330bd339fea2be2a77e99108f00d70f135bd5ca43a3734efa9e64bfae5",
+    "c6144c992d7b0dc73191a12d1633e1797aa7c201bd0b03466f1e5060392dea56"
+  ],
+  "t0_utc": "2025-04-20T22:00:00+00:00",
+  "duplicate_seconds": 0,
+  "missing_seconds": 0,
+  "created_at": "2026-11-23T12:48:36.521649+00:00",
+  "note": "derived file; raw CSV unchanged | cut for the public demo",
+  "n": 2419200,
+  "missing": 0
+}

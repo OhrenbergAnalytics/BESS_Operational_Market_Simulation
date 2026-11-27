@@ -1,0 +1,20 @@
+{
+  "area": "DE_TenneT_GER",
+  "year": null,
+  "start": "129567   2025-12-31 00:00:00+00:00\n129568   2025-12-31 00:00:04+00:00\n129569   2025-12-31 00:00:08+00:00\n129570   2025-12-31 00:00:12+00:00\n129571   2025-12-31 00:00:16+00:00\n                    ...           \n151160   2025-12-31 23:59:36+00:00\n151161   2025-12-31 23:59:40+00:00\n151162   2025-12-31 23:59:44+00:00\n151163   2025-12-31 23:59:48+00:00\n151164   2025-12-31 23:59:52+00:00\nName: OptimizationCycleStart(UTC), Length: 21598, dtype: datetime64[us, UTC]",
+  "end": "2026-01-01",
+  "sources": [
+    "data/raw/2024/D13_afrr_energy_prices/entsoe/cbmp",
+    "data/raw/2025/D13_afrr_energy_prices/entsoe/cbmp"
+  ],
+  "t0_utc": "2025-04-20T22:00:00+00:00",
+  "cycle_s": 4,
+  "files": 396,
+  "rows": 8541280,
+  "cycles_without_row": 12320,
+  "up_price_share": 0.6169145155256266,
+  "down_price_share": 0.5384565563037785,
+  "note": "NaN = no price in that direction (no activation) or no row for the cycle | cut for the public demo",
+  "n": 604800,
+  "missing": 500236
+}

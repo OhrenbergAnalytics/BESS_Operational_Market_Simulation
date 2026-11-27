@@ -1,0 +1,8 @@
+{
+  "t0_utc": "2025-04-20T22:00:00+00:00",
+  "step_s": 1,
+  "unit": "MW",
+  "note": "GERMANY_aFRR_SETPOINT, + = positive aFRR; file in local time with DST, rows consecutive, index i = t0 + i s | cut for the public demo",
+  "n": 2419200,
+  "missing": 0
+}

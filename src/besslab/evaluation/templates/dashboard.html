@@ -1,0 +1,770 @@
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --page: #f5f6f4;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #74726c;
+  --grid: #e5e4de;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.10);
+  --sel: rgba(42, 120, 214, 0.08);
+  --c1: #2a78d6;
+  --c2: #eb6834;
+  --c3: #1baf7a;
+  --c4: #4a3aa7;
+  --c5: #e87ba4;
+  --context: #9a988f;
+  --neutral: #52514e;
+  --good: #006300;
+  --bad: #b3261e;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #9a988f;
+    --grid: #2c2c2a; --axis: #45443f; --border: rgba(255, 255, 255, 0.10); --sel: rgba(57, 135, 229, 0.14);
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #9085e9; --c5: #d55181;
+    --context: #77756d; --neutral: #c3c2b7; --good: #0ca30c; --bad: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #9a988f;
+  --grid: #2c2c2a; --axis: #45443f; --border: rgba(255, 255, 255, 0.10); --sel: rgba(57, 135, 229, 0.14);
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #9085e9; --c5: #d55181;
+  --context: #77756d; --neutral: #c3c2b7; --good: #0ca30c; --bad: #e66767;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--page); color: var(--ink); font: 400 15px/1.5 var(--sans); padding-inline: 16px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px; display: grid; gap: 28px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-weight: 600; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-weight: 600; font-size: 19px; line-height: 1.3; }
+p { margin: 0; max-width: 70ch; color: var(--ink-2); }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 10px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 400 13px/1.5 var(--mono); color: var(--ink-2); }
+.facts span b { font-weight: 500; color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; position: sticky; top: env(safe-area-inset-top, 0px);
+  background: var(--page); padding-block: 10px; z-index: 5; border-bottom: 1px solid var(--border); }
+.controls label { font-size: 13px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { font: 500 14px/1 var(--mono); color: var(--ink-2); background: var(--surface); border: 0; padding: 9px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed="true"] { background: var(--c1); color: #fff; }
+select { font: 400 14px var(--sans); color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 7px 10px; max-width: 100%; }
+.seg button:focus-visible, select:focus-visible, .chart svg:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .value { font-weight: 600; font-size: 28px; line-height: 1.15; }
+.tile .sub { font-size: 13px; color: var(--muted); }
+.tile .delta { font: 500 13px/1.4 var(--mono); }
+.delta.up { color: var(--good); } .delta.down { color: var(--bad); }
+section { display: grid; gap: 12px; }
+.section-head { display: grid; gap: 4px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 10px; }
+.stack { display: grid; gap: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .caption { color: var(--ink); font-weight: 500; flex-basis: 100%; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font: 400 11px var(--mono); fill: var(--muted); }
+.chart .endlabel { fill: var(--ink-2); font-family: var(--sans); font-size: 12px; }
+.chart .reflabel { fill: var(--ink-2); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px;
+  padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 190px; z-index: 4; }
+.tip .head { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 4px; }
+.tip .row { display: grid; grid-template-columns: 18px auto 1fr; align-items: center; gap: 6px; }
+.tip .row b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tip .row span { color: var(--ink-2); }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+th { font-weight: 500; color: var(--ink-2); background: var(--surface); }
+th:first-child, td:first-child { text-align: left; }
+td { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+td:first-child { font-family: var(--sans); }
+td .key { display: inline-block; width: 14px; height: 0; border-top: 2px solid; margin-right: 8px; vertical-align: 3px; }
+tr.selected td { background: var(--sel); }
+tr.diag td { color: var(--ink-2); }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.notes h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.notes ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 4px; }
+.notes code { font: 400 12.5px var(--mono); color: var(--ink); }
+.pill { display: inline-block; font: 500 11px/1 var(--mono); padding: 3px 6px; border-radius: 99px; border: 1px solid var(--axis); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .notes { grid-template-columns: 1fr; } }
+@media (max-width: 460px) { .tiles { grid-template-columns: 1fr; } .tile .value { font-size: 24px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">besslab · kausaler Auktions-Replay · DE-LU</div>
+    <h1>__TITLE__</h1>
+    <p id="lede">Dieselbe Anlage, dieselben Marktinformationen, unterschiedliche Garantiedefinitionen: Wie verändern Zyklenlimit, Budgetfenster und die Verteilung eines Jahresbudgets Ergebnis und Durchsatz?</p>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <div class="controls" role="group" aria-label="Auswahl">
+    <label id="limit-label">Zyklenlimit (Ø EFC pro Tag)</label>
+    <div class="seg" id="limit-seg" role="group" aria-labelledby="limit-label"></div>
+    <label for="example-select" id="example-label">Beispieltag</label>
+    <select id="example-select"></select>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <div class="section-head">
+      <h2>Ergebnis nach Zyklenlimit</h2>
+      <p>Nettoergebnis im Zeitraum. Durchgezogen: kausale Strategien. Gestrichelt: Perfect Foresight als diagnostische Obergrenze mit Kenntnis der späteren Preise.</p>
+    </div>
+    <div class="card"><div class="legend" id="lg-limits"></div><div class="chart" id="ch-limits"></div></div>
+  </section>
+
+  <section id="market-section">
+    <div class="section-head">
+      <h2>Ergebnis je Markt</h2>
+      <p>Ergebnis je Markt beim gewählten Zyklenlimit. Intraday-Auktionen können Day-ahead-Positionen in Viertelstunden umschichten; ein negativer Beitrag heißt, dass Korrekturen dort mehr gekostet als eingebracht haben.</p>
+    </div>
+    <div class="card"><div class="legend" id="lg-market"></div><div class="chart" id="ch-market"></div></div>
+    <div class="table-wrap"><table id="market-table"></table></div>
+  </section>
+
+  <section id="compare-section" hidden>
+    <div class="section-head">
+      <h2 id="compare-title">Vergleich</h2>
+      <p id="compare-lede"></p>
+    </div>
+    <div class="card"><div class="legend" id="lg-compare"></div><div class="chart" id="ch-compare"></div></div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-compare-imb"></div><div class="chart" id="ch-compare-imb"></div></div>
+      <div class="card"><div class="legend" id="lg-compare-fcr"></div><div class="chart" id="ch-compare-fcr"></div></div>
+    </div>
+    <div class="table-wrap"><table id="compare-table"></table></div>
+  </section>
+
+  <section id="fcr-section">
+    <div class="section-head">
+      <h2>FCR: Vorhaltung und Aktivierung</h2>
+      <p>Mittlere vorgehaltene FCR-Leistung je Liefertag und die sekündlich simulierte Aktivierung mit der gemessenen Netzfrequenz. Die Aktivierung erzeugt physischen Durchsatz und zählt damit auf das Zyklenbudget.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-fcr-mw"></div><div class="chart" id="ch-fcr-mw"></div></div>
+      <div class="card"><div class="legend" id="lg-fcr-act"></div><div class="chart" id="ch-fcr-act"></div></div>
+    </div>
+  </section>
+
+  <section id="afrr-section" hidden>
+    <div class="section-head">
+      <h2>aFRR: Vorhaltung und Abruf</h2>
+      <p>Mittlere bezuschlagte aFRR-Leistung je Liefertag, getrennt nach positiver und negativer Richtung. Abgerufen wird, wenn der grenzüberschreitende Grenzpreis (CBMP) das eigene Arbeitsgebot erreicht; die abgerufene Energie zählt auf das Zyklenbudget.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-afrr-pos"></div><div class="chart" id="ch-afrr-pos"></div></div>
+      <div class="card"><div class="legend" id="lg-afrr-neg"></div><div class="chart" id="ch-afrr-neg"></div></div>
+    </div>
+  </section>
+
+  <section id="budget-section">
+    <div class="section-head">
+      <h2>Budgetverbrauch</h2>
+      <p>Kumulierter physischer Durchsatz gegen den Zielpfad (Ø-Limit × Tage). Beim Schattenpreis steigt der Preis je Zyklus, sobald der Verbrauch dem Pfad vorausläuft, und fällt, wenn er zurückbleibt.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-cumefc"></div><div class="chart" id="ch-cumefc"></div></div>
+      <div class="card" id="card-shadow"><div class="legend" id="lg-shadow"></div><div class="chart" id="ch-shadow"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Zyklen pro Tag</h2>
+      <p>Das Tagesbudget kappt jeden Tag. Ein Jahresbudget darf Zyklen in Tage mit großer Preisspanne verschieben.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-efc"></div><div class="chart" id="ch-efc"></div></div>
+      <div class="card"><div class="legend" id="lg-price-day"></div><div class="chart" id="ch-spread"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Kumuliertes Nettoergebnis</h2>
+      <p>Summe der Handelsergebnisse über die Liefertage.</p>
+    </div>
+    <div class="card"><div class="legend" id="lg-cum"></div><div class="chart" id="ch-cum"></div></div>
+  </section>
+
+  <section id="bound-section">
+    <div class="section-head">
+      <h2>Obergrenze für ein Jahresbudget</h2>
+      <p>Perfect Foresight ohne hartes Limit, aber mit festem Preis je Zyklus λ. Jeder Punkt ist ein Lauf. Wo die Kurve den Budgetrahmen (Ø-Limit × Tage) schneidet, liegt das beste Ergebnis, das ein über den Zeitraum frei verteilbares Budget zulässt.</p>
+    </div>
+    <div class="card"><div class="legend" id="lg-bound"></div><div class="chart" id="ch-bound"></div></div>
+  </section>
+
+  <section id="example-section">
+    <div class="section-head">
+      <h2 id="example-title">Beispieltag</h2>
+      <p>Day-ahead-Preis, vermarkteter Fahrplan und Ladezustand in Viertelstunden, kausale Strategien beim gewählten Zyklenlimit.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="legend" id="lg-price"></div><div class="chart" id="ch-price"></div></div>
+      <div class="card"><div class="legend" id="lg-sched"></div><div class="chart" id="ch-sched"></div></div>
+      <div class="card"><div class="legend" id="lg-soc"></div><div class="chart" id="ch-soc"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Alle Läufe</h2>
+      <p>Hinterlegt sind die Läufe beim gewählten Zyklenlimit. „Budget genutzt“ ist der Durchsatz relativ zu Ø-Limit × Tagen des Zeitraums. Werte über 100 % beim Jahresbudget sind zulässig, gehen aber zulasten des restlichen Jahres. Perfect Foresight ist nur Referenz und kein handelbares Ergebnis.</p>
+    </div>
+    <div class="table-wrap"><table id="runs"></table></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Annahmen und Grenzen</h2></div>
+    <div class="notes" id="notes"></div>
+  </section>
+</div>
+
+<script id="digest" type="application/json">__DIGEST_JSON__</script>
+<script>
+(function () {
+  'use strict';
+  const D = JSON.parse(document.getElementById('digest').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf3 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const pctf = new Intl.NumberFormat('de-DE', { style: 'percent', maximumFractionDigits: 1 });
+  const month = new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' });
+  const dayLong = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  const eur = v => nf0.format(v) + ' €';
+  const signed = v => (v >= 0 ? '+' : '−') + nf0.format(Math.abs(v)) + ' €';
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const fmtDate = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+  const COUNT_POINT = { dc: 'DC-Klemme', ac: 'AC-Seite' };
+  const COUNT_MODE = { average: '(Laden + Entladen) / 2', discharge: 'nur Entladen', charge: 'nur Laden' };
+  const REF_ENERGY = { nominal: 'Nennenergie', usable: 'nutzbare Energie' };
+
+  // ---------- groups: colour by family, dashed for diagnostic runs ----------
+  const groups = D.groups || [];
+  const causal = groups.filter(g => !g.diagnostic_only);
+  const SLOTS = ['--c1', '--c2', '--c3', '--c4', '--c5'];
+  causal.forEach((g, k) => { g.color = SLOTS[k] || '--context'; g.dash = ''; });
+  groups.filter(g => g.diagnostic_only).forEach(g => {
+    const twin = causal.find(c => c.budget === g.budget && c.allocation === g.allocation);
+    g.color = twin ? twin.color : '--context'; g.dash = '6 4';
+  });
+  const groupOf = key => groups.find(g => g.key === key);
+  const limits = [...new Set(D.runs.map(r => r.limit_efc_per_day))].filter(l => l !== null).sort((a, b) => a - b);
+  const runOf = (key, l) => D.runs.find(r => r.group === key && r.limit_efc_per_day === l);
+  const nDays = D.dates.length;
+  let selected = limits.includes(1) ? 1 : limits[0];
+
+  // ---------- header ----------
+  const a = D.asset;
+  const facts = [
+    ['Anlage', `${nf1.format(a.power_discharge_mw)} MW / ${(a.energy_nominal_mwh_values || [a.energy_nominal_mwh]).map(v => nf1.format(v)).join(' / ')} MWh, SOC ${Math.round(a.soc_min * 100)}–${Math.round(a.soc_max * 100)} %`],
+    ['η', `${nf3.format(a.eta_conv)} × ${nf3.format(a.eta_cell)} je Richtung`],
+    ['Hilfsverbrauch', `${(a.aux_power_mw_values || [a.aux_power_mw]).map(v => (v * 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })).join(' / ')} kW`],
+    ['Lieferung', `${fmtDate(D.dates[0])}–${fmtDate(D.dates[nDays - 1])} (${nDays} Tage)`],
+    ['EFC-Zählung', `${COUNT_POINT[D.throughput_base.counting_point]}, ${COUNT_MODE[D.throughput_base.counting_mode]}, Bezug ${REF_ENERGY[D.throughput_base.reference_energy]}`],
+  ];
+  const factsEl = document.getElementById('facts');
+  facts.forEach(([k, v]) => { const s = document.createElement('span'); const b = document.createElement('b'); b.textContent = k + ' '; s.append(b, v); factsEl.append(s); });
+
+  // ---------- controls ----------
+  const seg = document.getElementById('limit-seg');
+  limits.forEach(l => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'limit-' + String(l).replace('.', '_'); btn.textContent = nf1.format(l);
+    btn.addEventListener('click', () => { selected = l; renderAll(); });
+    seg.append(btn);
+  });
+  const examples = D.example_days || [];
+  let selectedExample = 0;
+  const exSelect = document.getElementById('example-select');
+  examples.forEach((ex, k) => { const o = document.createElement('option'); o.value = String(k); o.textContent = `${fmtDate(ex.day)} · ${ex.reason}`; exSelect.append(o); });
+  exSelect.addEventListener('change', () => { selectedExample = +exSelect.value; renderAll(); });
+  if (!examples.length) { exSelect.hidden = true; document.getElementById('example-label').hidden = true; }
+
+  // ---------- chart primitive ----------
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.append(n);
+    return n;
+  }
+  function niceTicks(min, max, count) {
+    if (min === max) { min -= 1; max += 1; }
+    const raw = (max - min) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), err = raw / mag;
+    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+    const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, ticks = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(10));
+    return { lo, hi, ticks };
+  }
+  function legend(host, series, caption) {
+    host.replaceChildren();
+    if (caption) { const c = document.createElement('span'); c.className = 'caption'; c.textContent = caption; host.append(c); }
+    series.filter(s => !s.noLegend).forEach(s => {
+      const item = document.createElement('span');
+      const svg = el('svg', { width: 20, height: 10, 'aria-hidden': 'true' });
+      el('line', { x1: 1, y1: 5, x2: 19, y2: 5, stroke: css(s.color), 'stroke-width': 2, 'stroke-dasharray': s.dash || '', 'stroke-linecap': 'round' }, svg);
+      item.append(svg, document.createTextNode(s.label));
+      host.append(item);
+    });
+  }
+
+  const charts = [];
+  function lineChart(host, cfg) {
+    const chart = { host, cfg };
+    charts.push(chart);
+    chart.render = () => {
+      const { x, series } = cfg;
+      host.replaceChildren();
+      const W = Math.max(280, host.clientWidth), H = cfg.height || 240, n = x.length;
+      const m = { t: 10, r: cfg.endLabels ? 104 : 14, b: 26, l: 58 };
+      const pw = W - m.l - m.r, ph = H - m.t - m.b;
+      const vals = series.flatMap(s => s.values).filter(v => v !== null && isFinite(v));
+      (cfg.refs || []).forEach(r => vals.push(r.y));
+      let yMin = cfg.yMin !== undefined ? cfg.yMin : Math.min(0, ...vals);
+      let yMax = cfg.yMax !== undefined ? cfg.yMax : Math.max(...vals);
+      const nt = niceTicks(yMin, yMax, H < 200 ? 3 : 5);
+      if (cfg.yMin === undefined) yMin = nt.lo;
+      if (cfg.yMax === undefined) yMax = nt.hi;
+      let xs, xLo = 0, xHi = 1, xt = null;
+      if (cfg.xKind === 'num') {
+        const all = x.concat((cfg.vrefs || []).map(r => r.x));
+        const t = niceTicks(Math.min(...all), Math.max(...all), 5); xLo = t.lo; xHi = t.hi; xt = t.ticks;
+        xs = i => m.l + (x[i] - xLo) / (xHi - xLo) * pw;
+      } else if (cfg.xKind === 'cat') xs = i => m.l + pw * (i + 0.5) / n;
+      else xs = i => m.l + (n === 1 ? pw / 2 : pw * i / (n - 1));
+      const xv = v => m.l + (v - xLo) / (xHi - xLo) * pw;
+      const ys = v => m.t + ph - (v - yMin) / (yMax - yMin) * ph;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', tabindex: 0, 'aria-label': cfg.aria || '' }, host);
+      nt.ticks.filter(t => t >= yMin - 1e-9 && t <= yMax + 1e-9).forEach(t => {
+        el('line', { x1: m.l, x2: W - m.r, y1: ys(t), y2: ys(t), stroke: css(t === 0 ? '--axis' : '--grid'), 'stroke-width': 1 }, svg);
+        const tx = el('text', { x: m.l - 8, y: ys(t) + 4, 'text-anchor': 'end' }, svg); tx.textContent = cfg.yFmt(t);
+      });
+      if (cfg.xKind === 'num') {
+        xt.forEach(v => { const tx = el('text', { x: xv(v), y: H - 6, 'text-anchor': 'middle' }, svg); tx.textContent = cfg.xFmt(v);
+          el('line', { x1: xv(v), x2: xv(v), y1: m.t + ph, y2: m.t + ph + 4, stroke: css('--axis') }, svg); });
+      } else {
+        (cfg.xTicks ? cfg.xTicks(x) : x.map((_, i) => i)).forEach(i => {
+          const tx = el('text', { x: xs(i), y: H - 6, 'text-anchor': cfg.xKind === 'cat' ? 'middle' : 'start' }, svg); tx.textContent = cfg.xFmt(x[i]);
+          if (cfg.xKind !== 'cat') el('line', { x1: xs(i), x2: xs(i), y1: m.t + ph, y2: m.t + ph + 4, stroke: css('--axis') }, svg);
+        });
+      }
+      (cfg.refs || []).forEach(r => {
+        el('line', { x1: m.l, x2: W - m.r, y1: ys(r.y), y2: ys(r.y), stroke: css('--ink-2'), 'stroke-width': 1, opacity: 0.55 }, svg);
+        const t = el('text', { x: m.l + 6, y: ys(r.y) - 5, class: 'reflabel' }, svg); t.textContent = r.label;
+      });
+      (cfg.vrefs || []).forEach(r => {
+        el('line', { x1: xv(r.x), x2: xv(r.x), y1: m.t, y2: m.t + ph, stroke: css(r.color || '--ink-2'), 'stroke-width': r.strong ? 2 : 1, opacity: r.strong ? 0.9 : 0.45 }, svg);
+        const t = el('text', { x: xv(r.x) + 5, y: m.t + 12, class: 'reflabel' }, svg); t.textContent = r.label;
+      });
+      series.forEach(s => {
+        const pts = s.values.map((v, i) => v === null || v === undefined ? null : [xs(i), ys(v)]);
+        let d = '', open = false;
+        pts.forEach(p => { if (!p) { open = false; return; } d += (open ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); open = true; });
+        if (s.area) {
+          const first = pts.findIndex(p => p), last = pts.length - 1 - [...pts].reverse().findIndex(p => p), base = ys(Math.max(yMin, 0)).toFixed(1);
+          el('path', { d: d + `L${pts[last][0].toFixed(1)},${base}L${pts[first][0].toFixed(1)},${base}Z`, fill: css(s.color), 'fill-opacity': 0.12, stroke: 'none' }, svg);
+        }
+        el('path', { d, fill: 'none', stroke: css(s.color), 'stroke-width': s.thin ? 1.5 : 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': s.dash || '' }, svg);
+        if (cfg.markers) pts.forEach(p => p && el('circle', { cx: p[0], cy: p[1], r: 4, fill: css(s.color), stroke: css('--surface'), 'stroke-width': 2 }, svg));
+      });
+      if (cfg.endLabels) {
+        const ends = series.filter(s => !s.noLegend).map(s => { const i = s.values.length - 1; return { s, y: ys(s.values[i]), x: xs(i) }; }).sort((p, q) => p.y - q.y);
+        const clear = ends.every((e, k) => k === 0 || e.y - ends[k - 1].y >= 14);
+        if (clear) ends.forEach(e => { const t = el('text', { x: e.x + 8, y: e.y + 4, class: 'endlabel' }, svg); t.textContent = e.s.short || e.s.label; });
+      }
+      const cross = el('line', { y1: m.t, y2: m.t + ph, stroke: css('--ink-2'), 'stroke-width': 1, opacity: 0, 'pointer-events': 'none' }, svg);
+      const dots = series.map(s => el('circle', { r: 4, fill: css(s.color), stroke: css('--surface'), 'stroke-width': 2, opacity: 0, 'pointer-events': 'none' }, svg));
+      const hit = el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg);
+      const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; host.append(tip);
+      const show = i => {
+        i = Math.max(0, Math.min(n - 1, i)); chart.idx = i;
+        cross.setAttribute('x1', xs(i)); cross.setAttribute('x2', xs(i)); cross.setAttribute('opacity', 0.5);
+        series.forEach((s, k) => { const v = s.values[i]; if (v === null || v === undefined) { dots[k].setAttribute('opacity', 0); return; }
+          dots[k].setAttribute('cx', xs(i)); dots[k].setAttribute('cy', ys(v)); dots[k].setAttribute('opacity', 1); });
+        tip.replaceChildren();
+        const head = document.createElement('div'); head.className = 'head'; head.textContent = cfg.tipX(x[i], i); tip.append(head);
+        series.forEach(s => {
+          const row = document.createElement('div'); row.className = 'row';
+          const key = el('svg', { width: 18, height: 8 }); el('line', { x1: 1, y1: 4, x2: 17, y2: 4, stroke: css(s.color), 'stroke-width': 2, 'stroke-dasharray': s.dash || '' }, key);
+          const b = document.createElement('b'); const v = s.values[i]; b.textContent = v === null || v === undefined ? '–' : (s.tipFmt || cfg.tipFmt)(v);
+          const lab = document.createElement('span'); lab.textContent = s.label;
+          row.append(key, b, lab); tip.append(row);
+        });
+        tip.hidden = false;
+        const box = host.getBoundingClientRect(), tw = tip.offsetWidth, px = xs(i) * box.width / W;
+        let left = px + 14; if (left + tw > box.width) left = px - tw - 14;
+        tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (m.t + 4) + 'px';
+      };
+      const hide = () => { tip.hidden = true; cross.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); };
+      const idxAt = evt => {
+        const r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * W / r.width;
+        if (cfg.xKind === 'cat') return Math.floor((px - m.l) / pw * n);
+        if (cfg.xKind === 'num') { let best = 0; x.forEach((_, i) => { if (Math.abs(xs(i) - px) < Math.abs(xs(best) - px)) best = i; }); return best; }
+        return Math.round((px - m.l) / pw * (n - 1));
+      };
+      hit.addEventListener('pointermove', e => show(idxAt(e)));
+      hit.addEventListener('pointerleave', hide);
+      svg.addEventListener('focus', () => show(chart.idx ?? n - 1));
+      svg.addEventListener('blur', hide);
+      svg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { show((chart.idx ?? 0) + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { show((chart.idx ?? 0) - 1); e.preventDefault(); } });
+    };
+    chart.render();
+  }
+  // grouped bars: categories on x, one bar per series, zero baseline, values may be negative
+  function barChart(host, cfg) {
+    const chart = { host, cfg };
+    charts.push(chart);
+    chart.render = () => {
+      host.replaceChildren();
+      const { categories, series } = cfg;
+      const W = Math.max(280, host.clientWidth);
+      const m = { t: 10, r: 14, b: 26, l: 58 }, pw = W - m.l - m.r;
+      const band = pw / categories.length, bw = Math.min(24, (band * 0.7) / series.length), gap = 2;
+      // category labels wrap at word boundaries to fit their band (narrow screens)
+      const maxChars = Math.max(4, Math.floor((band - 6) / 6.6));
+      const tooLong = categories.some(c => String(c).split(' ').some(w => w.length > maxChars));
+      const labels = tooLong && cfg.shortCategories ? cfg.shortCategories : categories;
+      const lines = labels.map(c => String(c).split(' ').reduce((acc, w) => {
+        const last = acc[acc.length - 1];
+        if (last && (last + ' ' + w).length <= maxChars) acc[acc.length - 1] = last + ' ' + w; else acc.push(w);
+        return acc; }, []));
+      const nLines = Math.max(1, ...lines.map(l => l.length));
+      m.b = 14 + 13 * nLines;
+      const H = (cfg.height || 240) + 13 * (nLines - 1), ph = H - m.t - m.b;
+      const vals = series.flatMap(s => s.values).filter(v => v !== null && isFinite(v)).concat([0]);
+      const nt = niceTicks(Math.min(...vals), Math.max(...vals), 4), yMin = nt.lo, yMax = nt.hi;
+      const ys = v => m.t + ph - (v - yMin) / (yMax - yMin) * ph;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': cfg.aria || '' }, host);
+      nt.ticks.forEach(t => {
+        el('line', { x1: m.l, x2: W - m.r, y1: ys(t), y2: ys(t), stroke: css(t === 0 ? '--axis' : '--grid'), 'stroke-width': 1 }, svg);
+        const tx = el('text', { x: m.l - 8, y: ys(t) + 4, 'text-anchor': 'end' }, svg); tx.textContent = cfg.yFmt(t);
+      });
+      const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; host.append(tip);
+      categories.forEach((c, ci) => {
+        const x0 = m.l + band * ci + (band - series.length * (bw + gap)) / 2;
+        lines[ci].forEach((line, li) => {
+          const tx = el('text', { x: m.l + band * (ci + 0.5), y: m.t + ph + 18 + 13 * li, 'text-anchor': 'middle' }, svg); tx.textContent = line; });
+        series.forEach((s, si) => {
+          const v = s.values[ci]; if (v === null || v === undefined) return;
+          const y0 = ys(0), y1 = ys(v), h = Math.max(1, Math.abs(y1 - y0));
+          const rect = el('rect', { x: x0 + si * (bw + gap), y: Math.min(y0, y1), width: bw, height: h, rx: 3, fill: css(s.color), tabindex: 0 }, svg);
+          if (s.dash) { rect.setAttribute('fill-opacity', 0.35); rect.setAttribute('stroke', css(s.color)); rect.setAttribute('stroke-dasharray', '3 2'); }
+          const show = () => {
+            tip.replaceChildren();
+            const head = document.createElement('div'); head.className = 'head'; head.textContent = c; tip.append(head);
+            const row = document.createElement('div'); row.className = 'row';
+            const key = el('svg', { width: 18, height: 8 }); el('line', { x1: 1, y1: 4, x2: 17, y2: 4, stroke: css(s.color), 'stroke-width': 2, 'stroke-dasharray': s.dash || '' }, key);
+            const b = document.createElement('b'); b.textContent = cfg.tipFmt(v);
+            const lab = document.createElement('span'); lab.textContent = s.label; row.append(key, b, lab); tip.append(row);
+            tip.hidden = false;
+            const box = host.getBoundingClientRect(), px = (x0 + si * (bw + gap) + bw) * box.width / W;
+            tip.style.left = Math.max(0, Math.min(px + 8, box.width - tip.offsetWidth)) + 'px'; tip.style.top = (m.t + 4) + 'px';
+          };
+          rect.addEventListener('pointerenter', show); rect.addEventListener('focus', show);
+          rect.addEventListener('pointerleave', () => { tip.hidden = true; }); rect.addEventListener('blur', () => { tip.hidden = true; });
+        });
+      });
+    };
+    chart.render();
+  }
+  new ResizeObserver(() => charts.forEach(c => c.render())).observe(document.querySelector('.wrap'));
+
+  const monthTicks = xs => xs.map((d, i) => (i === 0 || d.endsWith('-01')) ? i : -1).filter(i => i >= 0).filter((i, k, arr) => k === 0 || i - arr[k - 1] > 6);
+  const monthFmt = d => month.format(new Date(d + 'T00:00:00Z'));
+  const dayFmt = d => dayLong.format(new Date(d + 'T00:00:00Z'));
+  const cumsum = arr => { let s = 0; return arr.map(v => (s += v || 0)); };
+  const dateAxis = { x: D.dates, xTicks: monthTicks, xFmt: monthFmt, tipX: dayFmt };
+
+  // ---------- perfect-foresight bound for a period budget (lambda curve) ----------
+  const bench = D.lambda_benchmark && D.lambda_benchmark.length ? D.lambda_benchmark : null;
+  function boundAt(limit) {
+    if (!bench) return null;
+    const target = limit * (bench[0].days || nDays);
+    const pts = [...bench].sort((p, q) => p.efc_total - q.efc_total);
+    if (target >= pts[pts.length - 1].efc_total) return { net: pts[pts.length - 1].net_result_eur, lambda: 0, target, binding: false };
+    if (target <= pts[0].efc_total) return { net: pts[0].net_result_eur, lambda: pts[0].cycle_price_eur_per_efc, target, binding: true, outside: true };
+    const k = pts.findIndex((p, i) => i < pts.length - 1 && p.efc_total <= target && pts[i + 1].efc_total >= target);
+    const p = pts[k], q = pts[k + 1], w = (target - p.efc_total) / (q.efc_total - p.efc_total);
+    return { net: p.net_result_eur + w * (q.net_result_eur - p.net_result_eur),
+             lambda: p.cycle_price_eur_per_efc + w * (q.cycle_price_eur_per_efc - p.cycle_price_eur_per_efc), target, binding: true };
+  }
+
+  // ---------- render ----------
+  function renderAll() {
+    [...seg.children].forEach((b, k) => b.setAttribute('aria-pressed', String(limits[k] === selected)));
+    charts.length = 0;
+    const sel = g => runOf(g.key, selected);
+
+    // tiles
+    const tiles = document.getElementById('tiles'); tiles.replaceChildren();
+    const tile = (label, value, sub, delta) => {
+      const t = document.createElement('div'); t.className = 'tile';
+      const l = document.createElement('div'); l.className = 'label'; l.textContent = label;
+      const v = document.createElement('div'); v.className = 'value'; v.textContent = value;
+      t.append(l, v);
+      if (delta) { const d = document.createElement('div'); d.className = 'delta ' + (delta.v >= 0 ? 'up' : 'down'); d.textContent = (delta.v >= 0 ? '▲ ' : '▼ ') + delta.text; t.append(d); }
+      if (sub) { const s = document.createElement('div'); s.className = 'sub'; s.textContent = sub; t.append(s); }
+      tiles.append(t);
+    };
+    const gDay = causal.find(g => g.strategy === 'milp' && g.budget === 'calendar_day');
+    const gPfDay = groups.find(g => g.diagnostic_only && g.budget === 'calendar_day');
+    const annualCausal = causal.filter(g => g.budget === 'annual').map(g => ({ g, r: sel(g) })).filter(o => o.r);
+    const base = gDay && sel(gDay), pfDay = gPfDay && sel(gPfDay), bound = boundAt(selected);
+    const best = annualCausal.sort((p, q) => q.r.kpis.net_result_eur - p.r.kpis.net_result_eur)[0];
+    if (base) tile('MILP · Tagesbudget', eur(base.kpis.net_result_eur), `${nf0.format(base.kpis.net_result_eur / nDays)} € je Liefertag für 1 MW`);
+    if (base && best) { const dv = best.r.kpis.net_result_eur - base.kpis.net_result_eur;
+      tile('Bestes Jahresbudget (kausal)', signed(dv), best.g.label, { v: dv, text: pctf.format(dv / Math.abs(base.kpis.net_result_eur)) + ' ggü. Tagesbudget' }); }
+    if (pfDay && bound) { const dv = bound.net - pfDay.kpis.net_result_eur;
+      tile('Obergrenze der Flexibilität', signed(dv), `Perfect Foresight mit frei verteilbarem Budget, λ ≈ ${nf0.format(bound.lambda)} €/EFC`, { v: dv, text: pctf.format(dv / Math.abs(pfDay.kpis.net_result_eur)) + ' ggü. Tagesbudget' }); }
+    if (base && best && pfDay && bound && bound.net - pfDay.kpis.net_result_eur > 1) {
+      const share = (best.r.kpis.net_result_eur - base.kpis.net_result_eur) / (bound.net - pfDay.kpis.net_result_eur);
+      tile('Davon kausal erreicht', pctf.format(share), 'Mehrwert des besten kausalen Jahresbudgets relativ zur Obergrenze');
+    } else if (base && pfDay) {
+      tile('Anteil am Perfect-Foresight-Wert', pctf.format(base.kpis.net_result_eur / pfDay.kpis.net_result_eur), `MILP · Tagesbudget, Obergrenze ${eur(pfDay.kpis.net_result_eur)}`);
+    }
+
+    // result by limit
+    const s1 = groups.map(g => ({ label: g.label, color: g.color, dash: g.dash, values: limits.map(l => { const r = runOf(g.key, l); return r ? r.kpis.net_result_eur : null; }) }))
+      .filter(s => s.values.some(v => v !== null));
+    if (bench) s1.push({ label: 'Perfect Foresight · Jahresbudget frei verteilt (Obergrenze)', color: '--neutral', dash: '6 4', values: limits.map(l => boundAt(l).net) });
+    legend(document.getElementById('lg-limits'), s1);
+    lineChart(document.getElementById('ch-limits'), { x: limits, xKind: 'cat', series: s1, markers: true, height: 300,
+      yFmt: v => nf0.format(v), xFmt: v => `${nf1.format(v)} EFC/Tag` + (v === selected ? ' ◆' : ''), tipX: v => `Ø-Limit ${nf1.format(v)} EFC pro Tag`, tipFmt: eur, aria: 'Nettoergebnis je Zyklenlimit und Variante' });
+
+    // result per market: [label, result KPI, volume KPI, volume unit]
+    const MARKETS = [['FCR', 'capacity_result_eur_fcr', 'fcr_reserved_mwh', 'MW·h vorgehalten', 'FCR'],
+                     ['aFRR Leistung', 'capacity_result_eur_afrr', 'afrr_pos_reserved_mwh', 'MW·h POS vorgehalten', 'aFRR-L'],
+                     ['aFRR Arbeit', 'afrr_energy_result_eur', 'afrr_pos_mwh', 'MWh POS abgerufen', 'aFRR-A'],
+                     ['Day-ahead', 'trade_result_eur_day_ahead', 'traded_mwh_day_ahead', 'MWh', 'DA'],
+                     ['IDA1', 'trade_result_eur_ida1', 'traded_mwh_ida1', 'MWh', 'IDA1'], ['IDA2', 'trade_result_eur_ida2', 'traded_mwh_ida2', 'MWh', 'IDA2'],
+                     ['IDA3', 'trade_result_eur_ida3', 'traded_mwh_ida3', 'MWh', 'IDA3'],
+                     ['Intraday kont.', 'trade_result_eur_idc', 'traded_mwh_idc', 'MWh', 'IDC'],
+                     ['Ausgleichsenergie', 'imbalance_result_eur', 'imbalance_abs_mwh', 'MWh Abweichung', 'AE']]
+      .filter(([, key]) => D.runs.some(r => r.kpis[key] != null));
+    document.getElementById('market-section').hidden = MARKETS.length < 2;
+    if (MARKETS.length >= 2) {
+      const live = groups.filter(g => sel(g));
+      const sM = live.map(g => ({ label: g.label, color: g.color, dash: g.dash, values: MARKETS.map(([, key]) => sel(g).kpis[key] ?? 0) }));
+      legend(document.getElementById('lg-market'), sM, 'Ergebnis je Markt, € (FCR: Kapazitätserlös nach Poolgebühr)');
+      barChart(document.getElementById('ch-market'), { categories: MARKETS.map(([l]) => l), shortCategories: MARKETS.map(m => m[4]), series: sM, height: 260,
+        yFmt: v => nf0.format(v), tipFmt: eur, aria: 'Ergebnis je Markt' });
+      const mt = document.getElementById('market-table'); mt.replaceChildren();
+      const hr = mt.createTHead().insertRow();
+      ['Variante', ...MARKETS.map(([l]) => l + ' €'), ...MARKETS.map(([l, , , unit]) => `${l} ${unit}`)].forEach(h => { const c = document.createElement('th'); c.textContent = h; hr.append(c); });
+      const tbm = mt.createTBody();
+      live.forEach(g => { const r = sel(g), tr = tbm.insertRow(); tr.insertCell().textContent = g.label;
+        MARKETS.forEach(([, key]) => { tr.insertCell().textContent = nf0.format(r.kpis[key] ?? 0); });
+        MARKETS.forEach(([, , vol]) => { tr.insertCell().textContent = nf1.format(r.kpis[vol] ?? 0); }); });
+    }
+
+    // comparison with the same variants in an experiment without some markets
+    const cmp = D.comparison;
+    document.getElementById('compare-section').hidden = !cmp;
+    if (cmp) {
+      const NAME = { fcr: 'FCR', afrr: 'aFRR', day_ahead: 'Day-ahead', ida1: 'IDA1', ida2: 'IDA2', ida3: 'IDA3', idc: 'kontinuierlichem Intraday' };
+      const added = (D.markets || []).filter(m => !cmp.markets.includes(m)).map(m => NAME[m] || m);
+      const what = added.length ? added.join(', ') : cmp.experiment;
+      document.getElementById('compare-title').textContent = `Mit und ohne ${what}`;
+      const priced = D.runs.every(r => r.kpis.imbalance_priced) && cmp.runs.every(r => r.kpis.imbalance_priced);
+      document.getElementById('compare-lede').textContent = `Dieselben Varianten beim gewählten Zyklenlimit, einmal mit ${what} (dieses Experiment) und einmal ohne (${cmp.experiment}). ` +
+        (priced ? 'Das Nettoergebnis enthält die Abrechnung der Fahrplanabweichungen zum reBAP. Nicht bewertet sind nicht erbrachte FCR-Leistung und der Energieinhalt am Periodenende; beides steht in der Tabelle.'
+                : 'Nicht bewertet sind Abweichungen vom Fahrplan (Ausgleichsenergie) und der Energieinhalt am Periodenende; beides steht in der Tabelle, weil ein Markt, der den Speicher bilanztreu hält, dort Wert schafft, der im Handelsergebnis nicht erscheint.');
+      const other = id => cmp.runs.find(r => r.run_id === id);
+      const pairs = groups.map(g => ({ g, r: sel(g) })).filter(p => p.r && other(p.r.run_id)).map(p => ({ ...p, o: other(p.r.run_id) }));
+      const sC = [{ label: `mit ${what}`, color: '--neutral', values: pairs.map(p => p.r.kpis.net_result_eur) },
+                  { label: `ohne ${what}`, color: '--context', values: pairs.map(p => p.o.kpis.net_result_eur) }];
+      legend(document.getElementById('lg-compare'), sC, 'Nettoergebnis im Zeitraum, €');
+      const short = l => l.replace('Perfect Foresight', 'PF').replace(' · ', ' ').replace(/, Schattenpreis k=[\d.,]+/, ' (Schattenpreis)').replace(', pro rata', ' (pro rata)');
+      barChart(document.getElementById('ch-compare'), { categories: pairs.map(p => short(p.g.label)), series: sC, height: 260,
+        yFmt: v => nf0.format(v), tipFmt: eur, aria: 'Nettoergebnis mit und ohne zusätzlichen Markt je Variante' });
+      const cmpBars = (id, key, caption, unit) => {
+        const s = sC.map((x, i) => ({ ...x, values: pairs.map(p => (i === 0 ? p.r : p.o).kpis[key] ?? null) }));
+        const box = document.getElementById('ch-' + id).closest('.card'); box.hidden = s.every(x => x.values.every(v => v === null));
+        if (box.hidden) return;
+        legend(document.getElementById('lg-' + id), s, caption);
+        barChart(document.getElementById('ch-' + id), { categories: pairs.map(p => short(p.g.label)), series: s, height: 220,
+          yFmt: v => nf1.format(v), tipFmt: v => nf2.format(v) + ' ' + unit, aria: caption });
+      };
+      cmpBars('compare-imb', 'imbalance_abs_mwh', 'Fahrplanabweichung (Summe |Abweichung|), MWh', 'MWh');
+      cmpBars('compare-fcr', 'fcr_shortfall_mwh', 'Nicht erbrachte FCR-Energie, MWh', 'MWh');
+      const ct = document.getElementById('compare-table'); ct.replaceChildren();
+      const hc = ct.createTHead().insertRow();
+      ['Variante', 'Netto mit €', 'Netto ohne €', 'Differenz €', 'Differenz %', 'Abweichung MWh mit / ohne', 'FCR-Defizit MWh mit / ohne',
+       'SOC min mit / ohne', 'EFC mit / ohne', 'Energie Ende − Start MWh mit / ohne'].forEach(h => { const c = document.createElement('th'); c.textContent = h; hc.append(c); });
+      const tbc = ct.createTBody();
+      const pair = (x, y, f) => `${x === undefined ? '–' : f(x)} / ${y === undefined ? '–' : f(y)}`;
+      pairs.forEach(({ g, r, o }) => {
+        const k = r.kpis, q = o.kpis, dv = k.net_result_eur - q.net_result_eur, tr = tbc.insertRow();
+        if (g.diagnostic_only) tr.className = 'diag';
+        const first = tr.insertCell(); const key = document.createElement('span'); key.className = 'key';
+        key.style.borderTopColor = css(g.color); if (g.dash) key.style.borderTopStyle = 'dashed';
+        first.append(key, document.createTextNode(g.label));
+        [nf0.format(k.net_result_eur), nf0.format(q.net_result_eur), signed(dv), pctf.format(dv / Math.abs(q.net_result_eur)),
+         pair(k.imbalance_abs_mwh, q.imbalance_abs_mwh, nf2.format), pair(k.fcr_shortfall_mwh, q.fcr_shortfall_mwh, nf3.format),
+         pair(k.soc_min, q.soc_min, pctf.format), pair(k.efc_total, q.efc_total, nf1.format),
+         pair(k.energy_delta_mwh, q.energy_delta_mwh, nf2.format)].forEach(v => { tr.insertCell().textContent = v; });
+      });
+    }
+
+    // FCR reserve and activation per day
+    const fcrGroups = groups.filter(g => sel(g) && D.daily[sel(g).run_id].fcr_mw);
+    document.getElementById('fcr-section').hidden = !fcrGroups.length;
+    if (fcrGroups.length) {
+      const sR = fcrGroups.map(g => ({ label: g.label, color: g.color, dash: g.dash, values: D.daily[sel(g).run_id].fcr_mw }));
+      legend(document.getElementById('lg-fcr-mw'), sR, 'Mittlere FCR-Vorhaltung je Liefertag, MW');
+      lineChart(document.getElementById('ch-fcr-mw'), { ...dateAxis, series: sR, height: 200, yMin: 0, yFmt: v => nf1.format(v), tipFmt: v => nf2.format(v) + ' MW', aria: 'FCR-Vorhaltung je Tag' });
+      const sA = fcrGroups.filter(g => !g.diagnostic_only).map(g => ({ label: g.label, color: g.color, values: D.daily[sel(g).run_id].fcr_activation_mwh }));
+      legend(document.getElementById('lg-fcr-act'), sA, 'FCR-Aktivierung je Liefertag (Summe |Leistung| × Zeit), MWh');
+      lineChart(document.getElementById('ch-fcr-act'), { ...dateAxis, series: sA, height: 200, yMin: 0, yFmt: v => nf1.format(v), tipFmt: v => nf2.format(v) + ' MWh', aria: 'FCR-Aktivierung je Tag' });
+    }
+
+    // aFRR reserve per day and direction
+    const afrrGroups = groups.filter(g => sel(g) && D.daily[sel(g).run_id].afrr_pos_mw);
+    document.getElementById('afrr-section').hidden = !afrrGroups.length;
+    if (afrrGroups.length) {
+      [['pos', 'Positive aFRR-Vorhaltung je Liefertag, MW'], ['neg', 'Negative aFRR-Vorhaltung je Liefertag, MW']].forEach(([d, caption]) => {
+        const sA = afrrGroups.map(g => ({ label: g.label, color: g.color, dash: g.dash, values: D.daily[sel(g).run_id][`afrr_${d}_mw`] }));
+        legend(document.getElementById(`lg-afrr-${d}`), sA, caption);
+        lineChart(document.getElementById(`ch-afrr-${d}`), { ...dateAxis, series: sA, height: 200, yMin: 0, yFmt: v => nf1.format(v),
+          tipFmt: v => nf2.format(v) + ' MW', aria: caption });
+      });
+    }
+
+    // budget usage vs target path, shadow price
+    const liveCausal = causal.filter(g => sel(g));
+    const sEfc = liveCausal.map(g => ({ label: g.label, color: g.color, values: cumsum(D.daily[sel(g).run_id].efc) }));
+    sEfc.push({ label: `Zielpfad ${nf1.format(selected)} EFC × Tage`, color: '--context', dash: '2 4', thin: true, values: D.dates.map((_, i) => selected * (i + 1)) });
+    legend(document.getElementById('lg-cumefc'), sEfc, 'Kumulierter Durchsatz, EFC');
+    lineChart(document.getElementById('ch-cumefc'), { ...dateAxis, series: sEfc, height: 240, yMin: 0, yFmt: v => nf0.format(v), tipFmt: v => nf1.format(v) + ' EFC', aria: 'Kumulierter Durchsatz gegen Zielpfad' });
+    const sShadow = liveCausal.filter(g => D.daily[sel(g).run_id].cycle_price).map(g => ({ label: g.label, color: g.color, values: D.daily[sel(g).run_id].cycle_price }));
+    document.getElementById('card-shadow').hidden = !sShadow.length;
+    if (sShadow.length) {
+      legend(document.getElementById('lg-shadow'), sShadow, 'Schattenpreis je Liefertag, €/EFC');
+      lineChart(document.getElementById('ch-shadow'), { ...dateAxis, series: sShadow, height: 200, yMin: 0, yFmt: v => nf0.format(v), tipFmt: v => nf0.format(v) + ' €/EFC', aria: 'Schattenpreis je Tag' });
+    }
+
+    // cycles per day and prices
+    const sDay = liveCausal.filter(g => g.strategy === 'milp').map(g => ({ label: g.label, color: g.color, values: D.daily[sel(g).run_id].efc }));
+    legend(document.getElementById('lg-efc'), sDay, 'Durchsatz je Liefertag, EFC');
+    lineChart(document.getElementById('ch-efc'), { ...dateAxis, series: sDay, height: 230, yMin: 0, refs: [{ y: selected, label: `Ø-Limit ${nf1.format(selected)}` }],
+      yFmt: v => nf1.format(v), tipFmt: v => nf2.format(v) + ' EFC', aria: 'EFC pro Tag' });
+    const sp = [{ label: 'Preisspanne (Maximum − Minimum)', color: '--context', area: true, values: D.daily_price_spread_eur_per_mwh }];
+    if (D.daily_price_mean_eur_per_mwh) sp.push({ label: 'Tagesmittelpreis', color: '--neutral', values: D.daily_price_mean_eur_per_mwh });
+    legend(document.getElementById('lg-price-day'), sp, 'Day-ahead-Preise je Liefertag, EUR/MWh');
+    lineChart(document.getElementById('ch-spread'), { ...dateAxis, series: sp, height: 170, yFmt: v => nf0.format(v), tipFmt: v => nf0.format(v) + ' €/MWh', aria: 'Day-ahead-Preise je Liefertag' });
+
+    // cumulative result
+    const s3 = groups.filter(g => sel(g)).map(g => ({ label: g.label, color: g.color, dash: g.dash, values: cumsum(D.daily[sel(g).run_id].net_eur) }));
+    legend(document.getElementById('lg-cum'), s3);
+    lineChart(document.getElementById('ch-cum'), { ...dateAxis, series: s3, height: 280, yFmt: v => nf0.format(v), tipFmt: eur, aria: 'Kumuliertes Nettoergebnis' });
+
+    // lambda curve
+    document.getElementById('bound-section').hidden = !bench;
+    if (bench) {
+      const pts = [...bench].sort((p, q) => p.efc_total - q.efc_total);
+      const sB = [{ label: 'Perfect Foresight ohne Limit, fester Preis λ je Zyklus', color: '--neutral', values: pts.map(p => p.net_result_eur) }];
+      legend(document.getElementById('lg-bound'), sB, 'Nettoergebnis gegen Gesamtdurchsatz');
+      const b = boundAt(selected);
+      lineChart(document.getElementById('ch-bound'), { x: pts.map(p => p.efc_total), xKind: 'num', series: sB, markers: true, height: 280,
+        vrefs: limits.map(l => ({ x: l * (bench[0].days || nDays), label: `${nf1.format(l)} EFC/Tag`, strong: l === selected, color: l === selected ? '--c1' : '--ink-2' })),
+        yFmt: v => nf0.format(v), xFmt: v => nf0.format(v) + ' EFC', tipX: (v, i) => `λ = ${nf0.format(pts[i].cycle_price_eur_per_efc)} €/EFC · ${nf1.format(v)} EFC`,
+        tipFmt: eur, aria: 'Obergrenze: Nettoergebnis gegen Durchsatz bei festem Zyklenpreis' });
+    }
+
+    // example day
+    const ex = examples[selectedExample];
+    document.getElementById('example-section').hidden = !ex;
+    if (ex) {
+      document.getElementById('example-title').textContent = `Beispieltag ${dayFmt(ex.day)} · ${ex.reason}`;
+      const hourTicks = xs => xs.map((t, i) => t.endsWith(':00') && +t.slice(0, 2) % 3 === 0 ? i : -1).filter(i => i >= 0).filter((i, k, arr) => k === 0 || i - arr[k - 1] > 4);
+      const common = { x: ex.time, xTicks: hourTicks, xFmt: t => t, tipX: t => `${t} Uhr (Viertelstundenbeginn)` };
+      legend(document.getElementById('lg-price'), [], 'Day-ahead-Preis DE-LU, EUR/MWh (endgültig, erst nach der Auktion bekannt)');
+      lineChart(document.getElementById('ch-price'), { ...common, series: [{ label: 'Day-ahead-Preis', color: '--neutral', values: ex.price_eur_per_mwh }],
+        height: 170, yFmt: v => nf0.format(v), tipFmt: v => nf2.format(v) + ' €/MWh', aria: 'Day-ahead-Preis am Beispieltag' });
+      const exGroups = liveCausal.filter(g => g.strategy === 'milp' && ex.runs[sel(g).run_id]);
+      const s5 = exGroups.map(g => ({ label: g.label, color: g.color, values: ex.runs[sel(g).run_id].scheduled_mw }));
+      legend(document.getElementById('lg-sched'), s5, 'Fahrplan am Netzanschluss, MW (+ Verkauf, − Kauf)');
+      lineChart(document.getElementById('ch-sched'), { ...common, series: s5, height: 180, yFmt: v => nf1.format(v), tipFmt: v => nf2.format(v) + ' MW', aria: 'Fahrplan am Beispieltag' });
+      const s4 = exGroups.map(g => ({ label: g.label, color: g.color, values: ex.runs[sel(g).run_id].soc.map(v => v * 100) }));
+      legend(document.getElementById('lg-soc'), s4, 'Ladezustand, % der Nennenergie');
+      lineChart(document.getElementById('ch-soc'), { ...common, series: s4, height: 200, yMin: 0, yMax: 100,
+        refs: [{ y: a.soc_min * 100, label: 'SOC min' }, { y: a.soc_max * 100, label: 'SOC max' }], yFmt: v => nf0.format(v) + ' %', tipFmt: v => nf1.format(v) + ' %', aria: 'Ladezustand am Beispieltag' });
+    }
+
+    // table
+    const table = document.getElementById('runs'); table.replaceChildren();
+    const head = ['Variante', 'Limit Ø EFC/Tag', 'Nettoergebnis €', '€ je Tag', 'EFC gesamt', 'Budget genutzt', 'EFC/Tag max', 'Tage über Tageslimit', 'Abweichung MWh', 'MIP-Lücke Median'];
+    const thead = table.createTHead().insertRow(); head.forEach(h => { const c = document.createElement('th'); c.textContent = h; thead.append(c); });
+    const tb = table.createTBody();
+    [...D.runs].sort((p, q) => groups.indexOf(groupOf(p.group)) - groups.indexOf(groupOf(q.group)) || p.limit_efc_per_day - q.limit_efc_per_day).forEach(r => {
+      const g = groupOf(r.group), k = r.kpis, tr = tb.insertRow();
+      if (r.limit_efc_per_day === selected) tr.className = 'selected';
+      if (r.diagnostic_only) tr.classList.add('diag');
+      const first = tr.insertCell(); const key = document.createElement('span'); key.className = 'key';
+      key.style.borderTopColor = css(g.color); if (g.dash) key.style.borderTopStyle = 'dashed';
+      first.append(key, document.createTextNode(g.label));
+      if (r.diagnostic_only) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = 'Referenz'; first.append(p); }
+      [nf1.format(r.limit_efc_per_day), nf0.format(k.net_result_eur), nf0.format(k.net_result_eur_per_day), nf1.format(k.efc_total),
+       pctf.format(k.efc_total / (r.limit_efc_per_day * nDays)), nf2.format(k.efc_per_day_max),
+       k.days_over_daily_limit === null ? '–' : nf0.format(k.days_over_daily_limit), nf2.format(k.imbalance_abs_mwh),
+       r.mip_gap_median === null ? '–' : pctf.format(r.mip_gap_median)].forEach(v => { tr.insertCell().textContent = v; });
+    });
+  }
+
+  // ---------- notes ----------
+  const notes = document.getElementById('notes');
+  const block = (title, items) => { const d = document.createElement('div'); const h = document.createElement('h3'); h.textContent = title; const ul = document.createElement('ul');
+    items.forEach(it => { const li = document.createElement('li'); if (Array.isArray(it)) { const c = document.createElement('code'); c.textContent = it[0]; li.append(c, ' ' + it[1]); } else li.textContent = it; ul.append(li); });
+    d.append(h, ul); notes.append(d); };
+  block('Annahmen dieses Laufs', Object.entries(D.assumptions).filter(([, v]) => v.status === 'assumption').map(([k, v]) => [`${k} = ${v.value}`, v.note ? '– ' + v.note : '']));
+  const gaps = D.runs.filter(r => r.mip_gap_median !== null).map(r => r.mip_gap_median).sort((p, q) => p - q);
+  const withIda = D.runs.some(r => r.kpis.trade_result_eur_ida1 !== undefined);
+  const withFcr = D.runs.some(r => r.kpis.capacity_result_eur_fcr !== undefined || r.kpis.fcr_reserved_mwh !== undefined);
+  const withIdc = D.runs.some(r => r.kpis.idc_orders !== undefined);
+  const withAfrr = (D.markets || []).includes('afrr') || D.runs.some(r => r.kpis.capacity_result_eur_afrr !== undefined);
+  const todo = [!withIdc && 'kontinuierlicher Intraday', !withFcr && 'FCR', !withAfrr && 'aFRR'].filter(Boolean);
+  block('Methode und Grenzen', [
+    withIda
+      ? 'Day-ahead (EPEX SPOT DE-LU, Stundenprodukte bis 30.09.2025) und Intraday-Auktionen IDA1 (Gate D-1 15:00), IDA2 (D-1 22:00), IDA3 (D 10:00, Lieferung 12–24 Uhr) in 15-Minuten-Produkten. An jedem Gate wird neu geplant; frühere Zuschläge sind fix.' + (todo.length ? ` Noch nicht enthalten: ${todo.join(', ')}.` : '')
+      : 'Nur Day-ahead-Markt (EPEX SPOT DE-LU, Stundenprodukte bis 30.09.2025). Intraday, FCR und aFRR folgen in späteren Schritten.',
+    ...(withAfrr ? ['aFRR: Leistungsauktion D-1 09:00 (Zuschlag 09:30, aus den Ausschreibungsdaten belegt), positive und negative 4-h-Blöcke, Pay-as-bid. Eigenes Gebot = Quantil der deutschen Grenzpreise desselben Blocks der Vortage; Zuschlag, wenn der Grenzpreis des Tages mindestens so hoch ist; Vergütung zum eigenen Preis. Für bezuschlagte Leistung werden Arbeitsgebote abgegeben (Gate 25 min vor Lieferung) zum Day-ahead-Preis der Viertelstunde ± Marge. Abruf im 4-s-Takt, wenn der grenzüberschreitende Grenzpreis (CBMP, ENTSO-E) das Gebot erreicht; Vergütung zum CBMP (positiv: Verkauf, negativ: Kauf zum Down-Preis). FCR und aFRR teilen sich Leistung und Energie (1 h Energiereserve je aFRR-Richtung, Annahme). Nicht modelliert: Rampen/Toleranzband, freie Arbeitsgebote ohne Leistungszuschlag, Pönalen für Mindererbringung.'] : []),
+    ...(withIdc ? ['Kontinuierlicher Intraday: alle 2 h Neuplanung mit gemessenem SOC für die restlichen Viertelstunden des Tages. Preis = VWAP der Trades der letzten Stunde (nur bereits beobachtete Trades). Limit-Orders füllen nur gegen reale EPEX-Trades nach der Orderabgabe zum Limit oder besser, höchstens 10 % des passenden Volumens (Annahme); Füllungen werden viertelstündlich gebucht, der Rest verfällt bei der nächsten Entscheidung. Nur Viertelstundenprodukte, Handel ab Mitternacht des Liefertags, Handelsschluss 30 min vor Lieferung (Annahmen). An einigen Abenden enthält der Datensatz 2–3 h ohne Trades (u. a. 11.02., 11.03., 24.03., 08.04.); dort ist kein Handel möglich.'] : []),
+    ...(withFcr ? ['FCR: symmetrische 4-h-Blöcke, Gate D-1 08:00, Ergebnis 08:30 (aus den Ausschreibungsdaten belegt), deutscher Grenzpreis in €/MW je Block. Am FCR-Gate plant das MILP Day-ahead vorausschauend mit und wägt Reserve gegen Arbitrage ab. Reserve verlangt, dass der gehandelte Fahrplan ± 1,25 × FCR und der Batteriesollwert ± FCR in die Leistungsgrenzen passen, sowie 15 min Energie je Richtung (Annahmen nach PQ-Bedingungen); Teilnahme über Pool in 0,1-MW-Schritten, weil eine 1-MW-Anlage höchstens 0,8 MW anbieten kann (Annahme). Erbringung sekündlich mit gemessener Frequenz, Vollaktivierung bei ±200 mHz; erwartete Aktivierung aus den Vortagen fließt in Energieplan und Zyklenbudget ein. FCR-Nichterfüllung wird gemessen, aber nicht pönalisiert.'] : []),
+    'Preisnehmer-Annahme: Die Anlage verändert den historischen Auktionspreis nicht. Gebote preisunabhängig in 0,1-MW-Schritten (Annahme). Tage ohne Auktionsergebnis: Gebote verfallen.',
+    'Kausale Prognose Day-ahead: Mittel derselben Viertelstunde der letzten 7 Tage aus bereits veröffentlichten Preisen (Veröffentlichung 12:45 Uhr am Vortag angenommen).' +
+      (withIda ? ' IDA: zuletzt veröffentlichter früherer Auktionspreis plus mittlerer 7-Tage-Aufschlag je Viertelstunde (IDA-Veröffentlichung Gate + 30 min angenommen).' : '') +
+      ' Die gezeigten Preise sind endgültige Auktionsergebnisse.',
+    'Jahresbudget: Das Limit ist ein Ø pro Tag; das Budget gilt für das lokale Kalenderjahr. Pro rata gibt je Tag Restbudget ÷ Resttage frei. Der Schattenpreis λ = max(0, λ₀ + k · (Verbrauch − Zielpfad)) wird täglich nur aus vergangenem Durchsatz nachgeführt.',
+    'Obergrenze: Perfect Foresight mit festem λ, interpoliert auf Durchsatz = Ø-Limit × Tage des Zeitraums. Sie setzt voraus, dass dem Zeitraum sein anteiliges Jahresbudget zusteht.',
+    'Zyklen werden aus dem physischen Batteriefluss gezählt, nicht aus gehandelter Energie.',
+    ...(D.runs.some(r => r.kpis.imbalance_priced) ? ['Ausgleichsenergie: Abweichung der gelieferten Netzleistung vom Fahrplan (ohne FCR-Aktivierung) je Viertelstunde zum reBAP (Netztransparenz; Einpreissystem: Überdeckung wird vergütet, Unterdeckung bezahlt). Die Strategie kennt den reBAP nicht; das MILP vermeidet geplante Abweichungen über eine hohe Strafe.'] : []),
+    `MILP mit HiGHS, Zeitlimit je Entscheidung; Median der MIP-Lücke zur Schranke je Lauf ${gaps.length ? pctf.format(gaps[0]) + '–' + pctf.format(gaps[gaps.length - 1]) : '–'} (Schranke wegen ganzzahliger Lose schwach).`,
+    'Nicht modelliert: ' + D.not_modelled.join('; ') + '.',
+  ]);
+
+  renderAll();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>

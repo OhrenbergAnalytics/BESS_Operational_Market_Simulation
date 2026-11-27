@@ -1,0 +1,32 @@
+# Offline demonstration with clearly synthetic prices (spec §15, first expected demonstration):
+# the same asset under two explicit cycle limits and two exchangeable strategies.
+name: synthetic_demo
+
+period:
+  start: 2025-03-24   # first local delivery day
+  end: 2025-04-07     # exclusive; includes the spring DST change on 2025-03-30
+
+asset: ../assets/reference_1mw_2mwh.yaml
+warranty: ../warranty/reference.yaml
+
+data:
+  day_ahead:
+    adapter: synthetic
+    series_id: synthetic_da
+    start: 2025-03-10
+    end: 2025-04-08
+    resolution_minutes: 60
+    seed: 7
+
+market:
+  day_ahead:
+    series_id: synthetic_da
+    fee_eur_per_mwh: 0.0
+
+strategy:
+  type: milp
+  forecast: {type: same_slot_mean, lookback_days: 7}
+
+sweep:
+  warranty.limit_efc_per_day: [1.0, 2.0]
+  strategy.type: [milp, threshold]
